@@ -79,6 +79,7 @@
                     </div>
                     <div class="project-links">
                         <a href="https://re-inventory-v2.web.app" target="_blank" rel="noopener noreferrer">Live application <span aria-hidden="true">↗</span></a>
+                        <a href="#reinventory-showcase" data-showcase-open="reinventory-showcase">Showcase <span aria-hidden="true">→</span></a>
                         <a href="https://github.com/Cervini/REInventory" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a>
                     </div>
                 </div>
@@ -118,6 +119,55 @@
             </div>
         </section>
     </main>
+
+    <dialog id="reinventory-showcase" class="showcase" aria-labelledby="reinventory-showcase-title">
+        <div class="showcase-panel">
+            <header class="showcase-header">
+                <div class="showcase-heading">
+                    <h2 id="reinventory-showcase-title">REInventory</h2>
+                    <span class="showcase-subtitle">Feature showcase</span>
+                </div>
+                <button class="showcase-close" type="button" data-showcase-close aria-label="Close showcase" title="Close (Esc)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </header>
+
+            <div class="showcase-tabs" role="tablist" aria-label="REInventory features">
+                <button class="showcase-tab" type="button" role="tab" aria-selected="true" data-src="assets/reinventory/showcase-canvas.gif" data-alt="REInventory multi-bag canvas, item rotation, equipment drawer, and zoom controls" data-caption="Multi-bag open canvas with drag-and-drop placement, item rotation, equipment drawer, and smooth pan &amp; zoom.">
+                    <span class="showcase-tab-num">01</span>
+                    <span>Canvas &amp; Bags</span>
+                </button>
+                <button class="showcase-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-src="assets/reinventory/showcase-loot-merchants.gif" data-alt="REInventory shared loot pile, merchant shop with automatic coin deduction, and party item transfers" data-caption="Shared party loot piles, merchant shops that automatically deduct coin on purchase, and real-time player transfers.">
+                    <span class="showcase-tab-num">02</span>
+                    <span>Loot &amp; Merchants</span>
+                </button>
+                <button class="showcase-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-src="assets/reinventory/showcase-compendium-items.gif" data-alt="REInventory item compendium browser, custom magic item creator, and DM hidden property reveal" data-caption="Searchable D&amp;D 5e item compendium and custom item builder with SVG icons and DM-only hidden magic properties.">
+                    <span class="showcase-tab-num">03</span>
+                    <span>Compendium &amp; Magic</span>
+                </button>
+                <button class="showcase-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-src="assets/reinventory/showcase-campaigns-sharing.gif" data-alt="REInventory character starter packs, one-click campaign invite links, and JSON backup export" data-caption="Quick character setup with D&amp;D 5e starter packs, memorable join codes with one-click invite links, and JSON backups.">
+                    <span class="showcase-tab-num">04</span>
+                    <span>Campaigns &amp; Backups</span>
+                </button>
+            </div>
+
+            <figure class="showcase-stage">
+                <div class="showcase-frame">
+                    <img class="showcase-image" alt="" width="900" height="640" decoding="async">
+                </div>
+                <figcaption class="showcase-footer">
+                    <p class="showcase-caption"></p>
+                    <div class="showcase-controls">
+                        <span class="showcase-counter" aria-live="polite">01 / 04</span>
+                        <button class="showcase-step" type="button" data-showcase-step="-1" aria-label="Previous feature" title="Previous (←)">←</button>
+                        <button class="showcase-step" type="button" data-showcase-step="1" aria-label="Next feature" title="Next (→)">→</button>
+                    </div>
+                </figcaption>
+            </figure>
+        </div>
+    </dialog>
 
     <footer class="site-footer">
         <span>© 2026 Simone Cervini</span>
