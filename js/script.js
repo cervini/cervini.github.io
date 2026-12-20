@@ -93,17 +93,36 @@
 		window.addEventListener('resize', scheduleUpdate);
 		updateCurrentSection();
 
-		const dialog = document.getElementById('reinventory-showcase');
-		if (dialog && typeof dialog.showModal === 'function') {
-			const tabs = [...dialog.querySelectorAll('.showcase-tab')];
-			const image = dialog.querySelector('.showcase-image');
-			const caption = dialog.querySelector('.showcase-caption');
-			const counter = dialog.querySelector('.showcase-counter');
-			const openers = [...document.querySelectorAll('[data-showcase-open="reinventory-showcase"]')];
-			let activeIndex = 0;
-			let lastTrigger = null;
+		const showcase = document.getElementById('reinventory-showcase');
+		if (showcase) {
+			const tabList = showcase.querySelector('.showcase-tabs');
+			const tabs = [...showcase.querySelectorAll('.showcase-tab')];
+			const panel = showcase.querySelector('.showcase-stage');
+			const image = showcase.querySelector('.showcase-image');
+			const caption = showcase.querySelector('.showcase-caption');
+			const counter = showcase.querySelector('.showcase-counter');
+			let activeIndex = Math.max(
+				0,
+				tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true'),
+			);
 
-			function selectTab(nextIndex, { focusTab = false } = {}) {
+			function revealTab(tab) {
+				if (!tabList || tabList.scrollWidth <= tabList.clientWidth) {
+					return;
+				}
+				const tabLeft = tab.offsetLeft;
+				const tabRight = tabLeft + tab.offsetWidth;
+				const viewLeft = tabList.scrollLeft;
+				const viewRight = viewLeft + tabList.clientWidth;
+
+				if (tabLeft < viewLeft) {
+					tabList.scrollTo({ left: tabLeft, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+				} else if (tabRight > viewRight) {
+					tabList.scrollTo({ left: tabRight - tabList.clientWidth, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+				}
+			}
+
+			function selectTab(nextIndex, { focusTab = false, restartGif = true } = {}) {
 				activeIndex = (nextIndex + tabs.length) % tabs.length;
 				tabs.forEach((tab, index) => {
 					const selected = index === activeIndex;
@@ -115,12 +134,19 @@
 				});
 
 				const activeTab = tabs[activeIndex];
-				activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+				revealTab(activeTab);
+
+				if (panel && activeTab.id) {
+					panel.setAttribute('aria-labelledby', activeTab.id);
+				}
+
 				const nextSrc = activeTab.dataset.src;
 				if (image && nextSrc) {
-					image.removeAttribute('src');
 					image.alt = activeTab.dataset.alt || '';
-					image.src = nextSrc;
+					if (restartGif || image.getAttribute('src') !== nextSrc) {
+						image.removeAttribute('src');
+						image.src = nextSrc;
+					}
 				}
 				if (caption) {
 					caption.textContent = activeTab.dataset.caption || '';
@@ -130,77 +156,32 @@
 				}
 			}
 
-			function openShowcase(trigger = null) {
-				lastTrigger = trigger;
-				selectTab(activeIndex);
-				if (!dialog.open) {
-					dialog.showModal();
-				}
-				if (window.location.hash !== '#reinventory-showcase' && window.history?.replaceState) {
-					window.history.replaceState(null, '', '#reinventory-showcase');
-				}
-			}
-
-			function closeShowcase() {
-				if (dialog.open) {
-					dialog.close();
-				}
-			}
-
-			for (const opener of openers) {
-				opener.addEventListener('click', (event) => {
-					event.preventDefault();
-					openShowcase(opener);
-				});
-			}
+			selectTab(activeIndex, { restartGif: false });
 
 			tabs.forEach((tab, index) => {
 				tab.addEventListener('click', () => selectTab(index));
 			});
 
-			for (const stepBtn of dialog.querySelectorAll('[data-showcase-step]')) {
+			for (const stepBtn of showcase.querySelectorAll('[data-showcase-step]')) {
 				stepBtn.addEventListener('click', () => {
 					selectTab(activeIndex + Number(stepBtn.dataset.showcaseStep));
 				});
 			}
 
-			dialog.querySelector('[data-showcase-close]')?.addEventListener('click', closeShowcase);
-
-			dialog.addEventListener('click', (event) => {
-				if (event.target === dialog) {
-					closeShowcase();
-				}
-			});
-
-			dialog.addEventListener('keydown', (event) => {
+			showcase.addEventListener('keydown', (event) => {
+				const onTab = document.activeElement?.getAttribute('role') === 'tab';
 				if (event.key === 'ArrowRight') {
 					event.preventDefault();
-					selectTab(activeIndex + 1, { focusTab: dialog.contains(document.activeElement) && document.activeElement.getAttribute('role') === 'tab' });
+					selectTab(activeIndex + 1, { focusTab: onTab });
 				} else if (event.key === 'ArrowLeft') {
 					event.preventDefault();
-					selectTab(activeIndex - 1, { focusTab: dialog.contains(document.activeElement) && document.activeElement.getAttribute('role') === 'tab' });
-				}
-			});
-
-			dialog.addEventListener('close', () => {
-				if (image) {
-					image.removeAttribute('src');
-				}
-				if (window.location.hash === '#reinventory-showcase' && window.history?.replaceState) {
-					window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
-				}
-				lastTrigger?.focus();
-			});
-
-			if (window.location.hash === '#reinventory-showcase') {
-				openShowcase();
-			}
-
-			window.addEventListener('hashchange', () => {
-				if (window.location.hash === '#reinventory-showcase') {
-					openShowcase();
-				} else if (dialog.open) {
-					closeShowcase();
+					selectTab(activeIndex - 1, { focusTab: onTab });
+				} else if (onTab && event.key === 'Home') {
+					event.preventDefault();
+					selectTab(0, { focusTab: true });
+				} else if (onTab && event.key === 'End') {
+					event.preventDefault();
+					selectTab(tabs.length - 1, { focusTab: true });
 				}
 			});
 		}
